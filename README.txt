@@ -96,16 +96,24 @@ AFTER LAUNCH
 - Bing Webmaster Tools: import from Search Console.
 - Update the website link on Zillow, Instagram, LinkedIn, and Google Business Profile.
 
-HERO ARTWORK
-- Four original scenes (Encinitas sign, Carlsbad coast and flower fields, vineyards, Point Loma and
-  Shelter Island) live in js/scenes.js. One is drawn into the top of every page, and a different
-  one is picked each time the page loads. Add ?scene=1 to 4 to the address to force one.
-  Community pages with a matching scene always show it (data-scene-pick on the hero): Carlsbad,
-  Encinitas, Point Loma and Ocean Beach, and the vineyard scene on Fallbrook, Bonsall and Escondido.
-- js/life.js animates each scene: traffic and pedestrians on the Encinitas street, beachgoers and
-  surfers at Carlsbad, grape pickers, a truck and a tractor in the vineyard, and boats, a kayaker and
-  a paddleboarder at Point Loma. It pauses when the hero is off screen and shows a still frame for
-  visitors who prefer reduced motion.
+HERO FOOTAGE
+- The top of every page shows looping drone footage of the coast (shot for Aaron, delivered
+  December 2026). The clips live in images/hero: name.mp4 for wide screens, name-tall.mp4 for phones
+  held upright, and a .webp still frame for each. A list of the clips is at the top of
+  tools/build_hero.py.
+- tools/build_hero.py writes each page's clip into its HTML. To change which clip a page shows, edit
+  CLIPS in that file and run: python3 tools/build_hero.py
+- The still frame shows right away. js/hero.js loads the video after the page finishes loading, fades
+  it in once it plays, and pauses it when the hero is off screen. Visitors with reduce motion or data
+  saver on only see the still.
+- Each clip is a 5 to 12 second loop whose end crossfades into its start, about 3 MB wide and 1.5 MB
+  tall (1600x900 and 720x1280, H.264, no sound). To add one, cut it the same way so the files stay small.
+
+MEET AARON VIDEO
+- The homepage and About page show Aaron's YouTube introduction (youtube.com/watch?v=jsz24BKQFdg).
+  The page shows images/meet-aaron-video.webp with a play button, and main.js loads the YouTube
+  player only when someone presses play, so YouTube adds nothing to the page until then.
+- His channel (youtube.com/@Aaron.Abrams) is in the footer icons and the structured data on every page.
 
 FONTS
 - Newsreader and Inter are served from fonts/ (Latin only, trimmed to the weights the site uses)

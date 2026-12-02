@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Put the drone footage into the hero at the top of every page.
+
+    python3 tools/build_hero.py
+
+Each page gets one looping clip from images/hero, chosen in CLIPS below. The clip's still
+frame is written into the HTML as a normal image, so it shows right away, and js/hero.js
+swaps in the video once the page has loaded. Phones get the tall version of a clip when
+there is one. Safe to run again after changing a page's clip: it rewrites the hero media
+in place.
+
+Clips in images/hero (name.mp4 and name.webp, plus name-tall.mp4 and name-tall.webp for phones):
+  coast          coastline, lagoon and beachfront homes at golden hour
+  lagoon         lagoon, train bridge and ocean
+  surf           surf line along beachfront homes
+  lagoon-homes   homes along the lagoon
+  seawall        homes along the seawall, flying out over the waves
+  overhead       looking straight down on beachfront homes and surf (no tall version)
+  village        town center from above (no tall version)
+  neighborhood   neighborhood streets from above (no tall version)
+"""
+import glob
+import os
+import re
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HERO = os.path.join(ROOT, 'images', 'hero')
+
+COAST_ROTATION = ['coast', 'surf', 'seawall', 'lagoon', 'overhead', 'lagoon-homes']
+TOWN_ROTATION = ['village', 'neighborhood']
+
+CLIPS = {
+    'index': 'coast', 'about': 'lagoon', 'contact': 'lagoon', 'thank-you': 'lagoon', '404': 'lagoon',
+    'sell': 'seawall', 'home-value': 'lagoon-homes', 'services': 'surf', 'buy': 'lagoon-homes',
+    'investment': 'neighborhood', 'properties': 'overhead', 'sales': 'overhead', 'reviews': 'coast',
+    'faq': 'village', 'resources': 'village', 'neighborhoods': 'village',
+    'del-mar': 'lagoon-homes', 'solana-beach': 'lagoon',
+}
+COASTAL = ['carlsbad', 'encinitas', 'oceanside', 'la-jolla', 'pacific-beach', 'mission-beach',
+           'ocean-beach', 'point-loma', 'coronado', 'carmel-valley']
+for i, p in enumerate(COASTAL):
+    CLIPS.setdefault(p, COAST_ROTATION[i % len(COAST_ROTATION)])
+
+START = '<div class="scene-sky">'
+OLD_END = '<canvas class="fx-canvas" data-particles="spray" aria-hidden="true"></canvas>'
+NEW_RE = re.compile(r'<div class="scene-media layer".*?<div class="scene-shade"></div>', re.S)
+OLD_SCRIPTS = re.compile(r'<script src="js/scenes\.js[^"]*" defer></script>\n<script src="js/life\.js[^"]*" defer></script>')
+NEW_SCRIPT = '<script src="js/hero.js?v=1" defer></script>'
+
+
+def media(clip, home):
+    tall = os.path.exists(os.path.join(HERO, clip + '-tall.mp4'))
+    src = 'images/hero/' + clip
+    pic = '<picture>'
+    if tall:
+        pic += '<source media="(max-aspect-ratio: 3/4)" srcset="%s-tall.webp">' % src
+    pic += '<img src="%s.webp" alt="" width="1280" height="720" decoding="async"%s></picture>' % (
+        src, ' fetchpriority="high"' if home else '')
+    vid = '<video class="scene-video" muted playsinline loop preload="none" aria-hidden="true" data-src="%s.mp4"%s></video>' % (
+        src, (' data-src-tall="%s-tall.mp4"' % src) if tall else '')
+    return ('<div class="scene-media layer" data-depth="0.04" data-clip="%s"><div class="layer-inner">%s%s</div></div>'
+            '<div class="scene-shade"></div>') % (clip, pic, vid)
+
+
+def main():
+    town = 0
+    for path in sorted(glob.glob(os.path.join(ROOT, '*.html'))):
+        name = os.path.basename(path)[:-5]
+        s = open(path, encoding='utf-8').read()
+        if '<section class="scene' not in s:
+            continue
+        clip = CLIPS.get(name)
+        if not clip:
+            # Inland and city pages alternate between the two town clips
+            clip = TOWN_ROTATION[town % len(TOWN_ROTATION)]
+            town += 1
+        home = name == 'index'
+        if START in s:
+            a = s.index(START)
+            b = s.index(OLD_END, a) + len(OLD_END)
+            s = s[:a] + media(clip, home) + s[b:]
+        else:
+            s, n = NEW_RE.subn(lambda m: media(clip, home), s, count=1)
+            if not n:
+                raise SystemExit('No hero found in ' + name)
+        s = re.sub(r'(<section class="scene[^"]*")\s+data-scene-pick="[^"]*"', r'\1', s)
+        s = OLD_SCRIPTS.sub(NEW_SCRIPT, s)
+        open(path, 'w', encoding='utf-8').write(s)
+        print('%-24s %s' % (name, clip))
+
+
+if __name__ == '__main__':
+    main()
