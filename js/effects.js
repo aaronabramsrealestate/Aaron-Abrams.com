@@ -283,14 +283,18 @@
       scene.addEventListener('pointerleave', function () { movers.forEach(function (m) { m.x(0); m.y(0); }); cx(0); cy(0); });
     }
 
-    // The footage drifts slower than the page and the copy fades as the hero scrolls away
-    var tl = G.timeline({ scrollTrigger: { trigger: scene, start: 'top top', end: 'bottom top', scrub: true,
-      onUpdate: function (st) { setNight(scene, clamp(st.progress * 1.3, 0, 0.85)); } } });
-    layers.forEach(function (l) {
-      var d = parseFloat(l.getAttribute('data-depth')) || 0;
-      tl.to(l, { y: (1 - d) * (SMALL ? 120 : 260), ease: 'none' }, 0);
-    });
-    tl.to(copy, { yPercent: 40, opacity: 0, ease: 'none' }, 0);
+    // Mouse and trackpad screens: the footage drifts slower than the page and the copy fades as
+    // the hero scrolls away. Phones and tablets skip this and scroll the hero naturally, because
+    // moving a playing video on every scroll event stutters on touch screens (iPhone especially).
+    if (FINE && !SMALL) {
+      var tl = G.timeline({ scrollTrigger: { trigger: scene, start: 'top top', end: 'bottom top', scrub: true,
+        onUpdate: function (st) { setNight(scene, clamp(st.progress * 1.3, 0, 0.85)); } } });
+      layers.forEach(function (l) {
+        var d = parseFloat(l.getAttribute('data-depth')) || 0;
+        tl.to(l, { y: (1 - d) * 260, ease: 'none' }, 0);
+      });
+      tl.to(copy, { yPercent: 40, opacity: 0, ease: 'none' }, 0);
+    }
   });
 
   /* --- Content stays put on load; things below the fold fade in, nothing moves --- */
