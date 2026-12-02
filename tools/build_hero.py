@@ -37,7 +37,7 @@ CLIPS = {
     'sell': 'seawall', 'home-value': 'lagoon-homes', 'services': 'surf', 'buy': 'lagoon-homes',
     'investment': 'neighborhood', 'properties': 'overhead', 'sales': 'overhead', 'reviews': 'coast',
     'faq': 'village', 'resources': 'village', 'neighborhoods': 'village',
-    'del-mar': 'lagoon-homes', 'solana-beach': 'lagoon',
+    'del-mar': 'coast', 'solana-beach': 'lagoon', 'carlsbad': 'lagoon-homes', 'oceanside': 'seawall',
 }
 COASTAL = ['carlsbad', 'encinitas', 'oceanside', 'la-jolla', 'pacific-beach', 'mission-beach',
            'ocean-beach', 'point-loma', 'coronado', 'carmel-valley']
