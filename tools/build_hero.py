@@ -15,9 +15,12 @@ Clips in images/hero (name.mp4 and name.webp, plus name-tall.mp4 and name-tall.w
   surf           surf line along beachfront homes
   lagoon-homes   homes along the lagoon
   seawall        homes along the seawall, flying out over the waves
-  overhead       looking straight down on beachfront homes and surf (no tall version)
-  village        town center from above (no tall version)
-  neighborhood   neighborhood streets from above (no tall version)
+  overhead       looking straight down on beachfront homes and surf
+  village        town center from above
+  neighborhood   neighborhood streets from above
+
+The tall versions of overhead, village and neighborhood are cropped from the middle of the wide
+clip (the drone shoot had no vertical take of those).
 """
 import glob
 import os
@@ -45,17 +48,17 @@ START = '<div class="scene-sky">'
 OLD_END = '<canvas class="fx-canvas" data-particles="spray" aria-hidden="true"></canvas>'
 NEW_RE = re.compile(r'<div class="scene-media layer".*?<div class="scene-shade"></div>', re.S)
 OLD_SCRIPTS = re.compile(r'<script src="js/scenes\.js[^"]*" defer></script>\n<script src="js/life\.js[^"]*" defer></script>')
-NEW_SCRIPT = '<script src="js/hero.js?v=1" defer></script>'
+NEW_SCRIPT = '<script src="js/hero.js?v=2" defer></script>'
 
 
-def media(clip, home):
+def media(clip, root=''):
     tall = os.path.exists(os.path.join(HERO, clip + '-tall.mp4'))
-    src = 'images/hero/' + clip
+    src = root + 'images/hero/' + clip
     pic = '<picture>'
     if tall:
         pic += '<source media="(max-aspect-ratio: 3/4)" srcset="%s-tall.webp">' % src
-    pic += '<img src="%s.webp" alt="" width="1280" height="720" decoding="async"%s></picture>' % (
-        src, ' fetchpriority="high"' if home else '')
+    # The still is the largest thing on screen when the page opens, so it loads first
+    pic += '<img src="%s.webp" alt="" width="1280" height="720" fetchpriority="high"></picture>' % src
     vid = '<video class="scene-video" muted playsinline loop preload="none" aria-hidden="true" data-src="%s.mp4"%s></video>' % (
         src, (' data-src-tall="%s-tall.mp4"' % src) if tall else '')
     return ('<div class="scene-media layer" data-depth="0.04" data-clip="%s"><div class="layer-inner">%s%s</div></div>'
@@ -69,18 +72,19 @@ def main():
         s = open(path, encoding='utf-8').read()
         if '<section class="scene' not in s:
             continue
+        # The 404 page can be served at any address, so its paths start from the site root
+        root = '/' if name == '404' else ''
         clip = CLIPS.get(name)
         if not clip:
             # Inland and city pages alternate between the two town clips
             clip = TOWN_ROTATION[town % len(TOWN_ROTATION)]
             town += 1
-        home = name == 'index'
         if START in s:
             a = s.index(START)
             b = s.index(OLD_END, a) + len(OLD_END)
-            s = s[:a] + media(clip, home) + s[b:]
+            s = s[:a] + media(clip, root) + s[b:]
         else:
-            s, n = NEW_RE.subn(lambda m: media(clip, home), s, count=1)
+            s, n = NEW_RE.subn(lambda m: media(clip, root), s, count=1)
             if not n:
                 raise SystemExit('No hero found in ' + name)
         s = re.sub(r'(<section class="scene[^"]*")\s+data-scene-pick="[^"]*"', r'\1', s)
