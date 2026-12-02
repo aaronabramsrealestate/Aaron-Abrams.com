@@ -245,27 +245,25 @@ section{padding:84px 0}
    ========================================================= */
 .scene{position:relative;overflow:hidden;color:#fff;height:82vh;min-height:620px;isolation:isolate;--night:0}
 .scene-home{height:calc(100svh - 72px);min-height:640px}
-.scene-sky,.scene-night,.scene-shade{position:absolute;inset:0;pointer-events:none}
-.scene-sky{background:linear-gradient(180deg,#16284d 0%,#3d3a78 24%,#9a5a85 44%,#e48a78 58%,#ffbf8f 68%,#ffd7a4 100%)}
-.scene-night{background:linear-gradient(180deg,#010712 0%,#03142b 40%,#082b45 66%,#0b3a52 100%);opacity:var(--night)}
+.scene-shade{position:absolute;inset:0;pointer-events:none}
+/* Drone footage: the still frame shows first, the looping video fades in over it once playing (js/hero.js) */
+.scene{background:#16324a}
+.scene-media{top:-3%;left:-3%;right:-3%;bottom:-3%;z-index:0}
+.scene-media img,.scene-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.scene-video{opacity:0;transition:opacity .9s ease}
+.scene-video.is-playing{opacity:1}
 .scene-shade{background:linear-gradient(180deg,rgba(2,8,22,.1),rgba(1,10,26,.45));opacity:calc(var(--night) * .8)}
 .nt{opacity:calc(var(--night) * .62)}
 .nt2{opacity:calc(var(--night) * .58)}
 .layer{position:absolute;top:-7%;left:-6%;right:-6%;bottom:-2%;pointer-events:none;container-type:size}
 .layer-inner,.layer-art{position:absolute;inset:0;will-change:transform}
-.layer svg{position:absolute;bottom:0;left:60%;width:max(100cqw,160cqh);height:max(100cqh,62.5cqw);transform:translateX(-60%)}
-.layer-bluff .bluff-v{display:none}
-.layer-bluff .bluff-v.is-on{display:block}
-.layer-stars{opacity:var(--night)}
-.layer-sun{opacity:calc(1 - var(--night) * .85)}
 .glint-wrap{opacity:calc(1 - var(--night) * .9)}
-.bio-glow{opacity:var(--night)}
 .fx-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
 /* Soft shade behind the hero copy so the headline, intro, and trust line stay readable over
    the busiest parts of the illustration (boats, beachgoers, the sun). It fades out well before
    the right side of the scene. */
-.scene::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(90deg,rgba(9,16,38,.58) 0%,rgba(9,16,38,.42) 34%,rgba(9,16,38,.12) 58%,rgba(9,16,38,0) 72%)}
-@media (max-width:767px){.scene::after{background:linear-gradient(180deg,rgba(9,16,38,.5) 0%,rgba(9,16,38,.42) 55%,rgba(9,16,38,.1) 80%,rgba(9,16,38,0) 100%)}}
+.scene::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(90deg,rgba(9,16,38,.68) 0%,rgba(9,16,38,.52) 36%,rgba(9,16,38,.2) 62%,rgba(9,16,38,.08) 100%)}
+@media (max-width:767px){.scene::after{background:linear-gradient(180deg,rgba(9,16,38,.62) 0%,rgba(9,16,38,.52) 60%,rgba(9,16,38,.2) 85%,rgba(9,16,38,.1) 100%)}}
 .scene .trust span{text-shadow:0 1px 10px rgba(5,10,30,.6)}
 .scene-content{position:relative;z-index:5;padding-top:clamp(44px,8vh,100px)}
 .scene-home .scene-content{padding-top:clamp(40px,8vh,110px)}
@@ -350,7 +348,6 @@ html.fx-cursor input,html.fx-cursor textarea,html.fx-cursor select{cursor:auto}
   .scene-home{min-height:calc(100svh - 72px)}
   .scene-content{padding-bottom:150px}
   .scroll-cue{display:none}
-  .layer-fore{opacity:.9}
 }
 @media (prefers-reduced-motion:reduce){
   .scroll-cue i::after{animation:none}
@@ -613,13 +610,6 @@ html.lenis{scroll-behavior:auto!important}
   .prose .fchip-txt span{display:block}
 }
 
-/* Hero beach life: stick figure surfers and beach walkers. They belong to the
-   sunset, so they fade out as the scene turns to night, the same way the sun does. */
-.layer-surfers,.layer-walkers{opacity:calc(1 - var(--night) * .9)}
-/* On phones the fixed Call / Text bar covers the bottom of the sand, which
-   clipped the walkers' feet. Lift just the walkers so they stay in view. */
-@media (max-width:767px){.layer-walkers svg{transform:translate(-60%,-14px)}}
-
 .tour{margin-top:56px}
 .tour-head{text-align:center;max-width:620px;margin:0 auto 22px}
 .tour-head h2{margin:6px 0 8px}
@@ -634,10 +624,6 @@ html.lenis{scroll-behavior:auto!important}
 .tour-alt a{display:inline-block;padding:10px 6px}
 @media (max-width:560px){.tour{margin-top:40px}.tour-frame{aspect-ratio:4/3;border-radius:12px}.tour-play{padding:14px 20px}}
 
-/* Beach life: figures are drawn by js/beach.js and fade in once placed */
-.layer .life{opacity:0;transition:opacity .6s ease}
-.layer svg.life-ready .life{opacity:1}
-
 /* Page locked behind an open overlay (see __scrollLock in main.js) */
 /* Lock the page itself only. Putting overflow:hidden on the body as well turns it into its own scroll box, which carries the sticky header (and the menu button) away. */
 html.scroll-locked{overflow:hidden;padding-right:var(--sbw,0)}
@@ -645,7 +631,7 @@ html.scroll-locked{overflow:hidden;padding-right:var(--sbw,0)}
 @media (max-width:1140px){.nav-links{max-height:calc(100vh - 72px);max-height:calc(100dvh - 72px);overflow-y:auto;overscroll-behavior:contain}}
 
 /* Page to page: browsers that support it cross-fade instead of blanking, and the hero
-   scene is held as its own layer so the beach does not flash between pages. */
+   is held as its own layer so the footage does not flash between pages. */
 @view-transition{navigation:auto}
 .scene{view-transition-name:hero-scene}
 ::view-transition-group(hero-scene){animation-duration:.25s}
@@ -1204,3 +1190,25 @@ a.svc-ext{color:var(--ocean);font-weight:600}
 .meet-approach{margin-top:64px}
 .meet-approach>.eyebrow{display:block;margin-bottom:18px}
 .leave{padding-bottom:0}
+
+/* Meet Aaron video: a still with a play button, the YouTube player loads only when clicked (main.js) */
+.meet-video .lead{max-width:46ch}
+.text-link{color:var(--sea-text);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.yt{position:relative;aspect-ratio:16/9;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);background:#0b1a26}
+.yt-play{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer}
+.yt-play img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s ease}
+.yt-play:hover img{transform:scale(1.03)}
+.yt-icon{position:absolute;left:50%;top:50%;width:78px;height:78px;margin:-39px 0 0 -39px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(10,30,50,.55);border:2px solid rgba(255,255,255,.9);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:background .3s,transform .3s}
+.yt-icon svg{width:32px;height:32px;margin-left:4px}
+.yt-play:hover .yt-icon,.yt-play:focus-visible .yt-icon{background:var(--sea);transform:scale(1.06)}
+.yt-play:focus-visible{outline:3px solid var(--sea);outline-offset:-3px}
+.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+
+/* Pause button for the hero footage (added by js/hero.js) */
+.scene-pause{position:absolute;top:18px;right:18px;z-index:7;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;color:#fff;background:rgba(10,30,50,.4);border:1px solid rgba(255,255,255,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:.75;transition:opacity .2s,background .2s}
+.scene-pause:hover,.scene-pause:focus-visible{opacity:1;background:rgba(10,30,50,.65)}
+.scene-pause:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.scene-pause svg{width:16px;height:16px;fill:currentColor}
+.scene-pause .i-play,.scene-pause.is-paused .i-pause{display:none}
+.scene-pause.is-paused .i-play{display:block}
+@media (max-width:767px){.scene-pause{top:12px;right:12px;width:36px;height:36px}}

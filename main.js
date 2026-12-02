@@ -381,3 +381,19 @@ var LEAD_FORMS='form[name="contact"],form[name="home-value"]';
   }, { threshold: 0.4 });
   els.forEach(function (el) { io.observe(el); });
 })();
+
+// Meet Aaron video: swap the still for the YouTube player only when someone presses play,
+// so the page does not load YouTube for visitors who never watch.
+(function () {
+  document.querySelectorAll('.yt[data-yt]').forEach(function (box) {
+    var btn = box.querySelector('.yt-play'); if (!btn) return;
+    btn.addEventListener('click', function () {
+      var f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + box.getAttribute('data-yt') + '?autoplay=1&rel=0&playsinline=1';
+      f.title = 'Meet Aaron Abrams, your San Diego real estate agent';
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.allowFullscreen = true;
+      box.innerHTML = ''; box.appendChild(f); f.focus();
+    });
+  });
+})();

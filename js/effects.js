@@ -262,7 +262,6 @@
 
   /* --- Hero scene --- */
   $$('.scene').forEach(function (scene) {
-    var isHome = scene.classList.contains('scene-home');
     var layers = $$('.layer', scene);
     var content = $('.scene-content', scene);
     var copy = $('.scene-copy', scene) || content;
@@ -284,36 +283,14 @@
       scene.addEventListener('pointerleave', function () { movers.forEach(function (m) { m.x(0); m.y(0); }); cx(0); cy(0); });
     }
 
-    var cue = $('.scroll-cue', scene);
-    var sunL = $('.layer-sun', scene);
-
-    if (isHome && !SMALL) {
-      // Pinned "sunset to bioluminescence" sequence
-      var tl = G.timeline({
-        scrollTrigger: {
-          trigger: scene, start: function () { return 'top ' + headerH() + 'px'; }, end: '+=140%',
-          pin: true, scrub: 0.7, anticipatePin: 1, invalidateOnRefresh: true,
-          onUpdate: function (st) { setNight(scene, clamp((st.progress - 0.15) / 0.6, 0, 1)); }
-        }
-      });
-      if (cue) tl.to(cue, { opacity: 0, y: 20, duration: 0.1 }, 0);
-      tl.to(sunL, { yPercent: 24, scale: 1.08, transformOrigin: '60% 60%', ease: 'none', duration: 0.75 }, 0);
-      layers.forEach(function (l) {
-        if (l === sunL) return;
-        var d = parseFloat(l.getAttribute('data-depth')) || 0;
-        tl.to(l, { scale: 1 + d * 0.55, y: d * 140, transformOrigin: '50% 100%', ease: 'none', duration: 1 }, 0);
-      });
-      tl.to(copy, { y: -70, opacity: 0, ease: 'none', duration: 0.32 }, 0.04);
-    } else {
-      // Interior pages and phones: layers separate as the hero scrolls away
-      var tl2 = G.timeline({ scrollTrigger: { trigger: scene, start: 'top top', end: 'bottom top', scrub: true,
-        onUpdate: function (st) { setNight(scene, clamp(st.progress * 1.3, 0, 0.85)); } } });
-      layers.forEach(function (l) {
-        var d = parseFloat(l.getAttribute('data-depth')) || 0;
-        tl2.to(l, { y: (1 - d) * (SMALL ? 120 : 260), ease: 'none' }, 0);
-      });
-      tl2.to(copy, { yPercent: 40, opacity: 0, ease: 'none' }, 0);
-    }
+    // The footage drifts slower than the page and the copy fades as the hero scrolls away
+    var tl = G.timeline({ scrollTrigger: { trigger: scene, start: 'top top', end: 'bottom top', scrub: true,
+      onUpdate: function (st) { setNight(scene, clamp(st.progress * 1.3, 0, 0.85)); } } });
+    layers.forEach(function (l) {
+      var d = parseFloat(l.getAttribute('data-depth')) || 0;
+      tl.to(l, { y: (1 - d) * (SMALL ? 120 : 260), ease: 'none' }, 0);
+    });
+    tl.to(copy, { yPercent: 40, opacity: 0, ease: 'none' }, 0);
   });
 
   /* --- Content stays put on load; things below the fold fade in, nothing moves --- */
