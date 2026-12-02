@@ -106,11 +106,16 @@ HERO FOOTAGE
 - The still frame shows right away and loads first. js/hero.js loads the video after the page finishes
   loading, fades it in once it plays, and pauses it when the hero is off screen. Visitors with reduce
   motion or data saver on, or on a slow (2G or 3G) connection, only see the still.
+- The homepage plays every clip in turn (HOME_PLAYLIST in tools/build_hero.py), crossfading from one
+  to the next and starting over after the last. The next clip downloads while the current one plays.
+  Every other page loops its own clip.
+- On phones and tablets the hero scrolls naturally (no sliding or fading on scroll) and the buttons
+  over the footage use a plain tint instead of a frosted blur. Both effects stuttered on touch screens.
 - A pause button sits in the top right corner of the hero. A visitor who pauses keeps the still on
   later pages too, and the video is not downloaded unless they press play again.
 - The 404 page uses paths that start with / so it still looks right when Netlify shows it at a
   nested address. tools/build_hero.py keeps it that way.
-- Each clip is a 5 to 12 second loop whose end crossfades into its start, about 3 MB wide and 1.5 MB
+- Each clip is a 5 to 12 second loop whose end crossfades into its start, about 3 MB wide and 2.5 MB
   tall (1600x900 and 720x1280, H.264, no sound; phone stills are 540x960). To add one, cut it the same way so the files stay small.
 
 MEET AARON VIDEO
