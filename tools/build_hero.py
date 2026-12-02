@@ -46,12 +46,14 @@ for i, p in enumerate(COASTAL):
 
 # The homepage plays every clip in turn, starting with its own, instead of looping one
 HOME_PLAYLIST = ['coast', 'lagoon', 'surf', 'lagoon-homes', 'overhead', 'seawall', 'village', 'neighborhood']
+# Phones held upright play a shorter set, so a visitor staying on the page downloads less
+HOME_PLAYLIST_TALL = ['coast', 'lagoon', 'surf', 'seawall']
 
 START = '<div class="scene-sky">'
 OLD_END = '<canvas class="fx-canvas" data-particles="spray" aria-hidden="true"></canvas>'
 NEW_RE = re.compile(r'<div class="scene-media layer".*?<div class="scene-shade"></div>', re.S)
 OLD_SCRIPTS = re.compile(r'<script src="js/scenes\.js[^"]*" defer></script>\n<script src="js/life\.js[^"]*" defer></script>')
-NEW_SCRIPT = '<script src="js/hero.js?v=3" defer></script>'
+NEW_SCRIPT = '<script src="js/hero.js?v=4" defer></script>'
 
 
 def media(clip, root='', playlist=None):
@@ -65,7 +67,8 @@ def media(clip, root='', playlist=None):
     extra = (' data-src-tall="%s-tall.mp4"' % src) if tall else ''
     if playlist:
         # js/hero.js builds each clip's address as data-base + name + .mp4 (or -tall.mp4)
-        extra += ' data-base="%simages/hero/" data-playlist="%s"' % (root, ','.join(playlist))
+        extra += ' data-base="%simages/hero/" data-playlist="%s" data-playlist-tall="%s"' % (
+            root, ','.join(playlist), ','.join(HOME_PLAYLIST_TALL))
     vid = '<video class="scene-video" muted playsinline %spreload="none" aria-hidden="true" data-src="%s.mp4"%s></video>' % (
         '' if playlist else 'loop ', src, extra)
     return ('<div class="scene-media layer" data-depth="0.04" data-clip="%s"><div class="layer-inner">%s%s</div></div>'

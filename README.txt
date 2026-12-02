@@ -108,6 +108,7 @@ HERO FOOTAGE
   motion or data saver on, or on a slow (2G or 3G) connection, only see the still.
 - The homepage plays every clip in turn (HOME_PLAYLIST in tools/build_hero.py), crossfading from one
   to the next and starting over after the last. The next clip downloads while the current one plays.
+  Phones held upright play a shorter set of four (HOME_PLAYLIST_TALL) to save data.
   Every other page loops its own clip.
 - On phones and tablets the hero scrolls naturally (no sliding or fading on scroll) and the buttons
   over the footage use a plain tint instead of a frosted blur. Both effects stuttered on touch screens.

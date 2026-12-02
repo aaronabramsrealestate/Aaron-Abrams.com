@@ -6,7 +6,8 @@
  * screen or the tab is hidden, and is never loaded for visitors who prefer reduced motion,
  * have data saver on, or are on a slow connection.
  *
- * Most pages loop one clip. The homepage lists several (data-playlist) and plays each once,
+ * Most pages loop one clip. The homepage lists several (data-playlist, and a shorter
+ * data-playlist-tall for phones held upright) and plays each once,
  * crossfading into the next and starting over after the last. The next clip downloads while
  * the current one plays, so only one clip at a time is ever being fetched.
  *
@@ -32,7 +33,8 @@
 
   // Clip list: the homepage's playlist, or just this page's own clip
   var base = first.getAttribute('data-base') || '';
-  var names = (first.getAttribute('data-playlist') || '').split(',').filter(Boolean);
+  var list = (tallScreen && first.getAttribute('data-playlist-tall')) || first.getAttribute('data-playlist') || '';
+  var names = list.split(',').filter(Boolean);
   function srcFor(i) {
     if (!names.length) {
       var tall = first.getAttribute('data-src-tall');
